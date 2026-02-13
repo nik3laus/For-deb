@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #ff4e8a, #ff9ecf);
+    min-height: 100vh;
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+}
+.main { padding-top: 120px; }
+.question { font-size: 26px; padding: 0 20px; margin-bottom: 50px; font-weight: bold; }
+.buttons { position: relative; height: 120px; }
+button { padding: 14px 28px; border: none; border-radius: 40px; font-weight: bold; font-size: 18px; cursor: pointer; position: absolute; width: 160px; }
+#yesBtn { background: white; color: #ff4e8a; left: 20%; }
+#noBtn { background: #ff1e63; color: white; right: 20%; }
+.tease { margin-top: 40px; min-height: 30px; font-weight: bold; padding: 0 20px; }
+
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); display: none; overflow-y: auto; }
+.overlay-content { padding: 100px 25px 120px 25px; max-width: 600px; margin: 0 auto; }
+.loveText { font-size: 22px; line-height: 1.7; margin-bottom: 50px; opacity: 0; transition: opacity 0.6s ease; }
+.loveText.show { opacity: 1; }
+.continueBtn { padding: 14px 28px; border-radius: 40px; border: none; background: white; color: #ff4e8a; font-weight: bold; font-size: 18px; }
+
+.finalMessage { font-size: 30px; font-weight: bold; margin-top: 80px; }
+.foreverBtn { margin-top: 40px; padding: 16px 32px; border-radius: 40px; border: none; background: #ff4e8a; color: white; font-size: 20px; }
+
+.heart { position: fixed; font-size: 20px; animation: floatUp 5s linear forwards; }
+@keyframes floatUp { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-800px); opacity: 0; } }
+
+.fullScreenMessage { position: fixed; inset: 0; background: rgba(0,0,0,0.95); display: flex; justify-content: center; align-items: center; text-align: center; color: #ff4e8a; font-size: 28px; font-weight: bold; padding: 20px; z-index: 9999; flex-direction: column; overflow: hidden; }
+
+.confetti { position: fixed; width: 10px; height: 10px; background: red; opacity: 0.8; pointer-events: none; z-index: 9999; animation: fall 3s linear forwards; }
+@keyframes fall { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+</style>
+</head>
+
+<body>
+
+<div class="main">
+    <div class="question">Will you be my Valentine? 💕</div>
+    <div class="buttons">
+        <button id="yesBtn">YES 💖</button>
+        <button id="noBtn">NO 😅</button>
+    </div>
+    <div class="tease" id="teaseText"></div>
+</div>
+
+<div class="overlay" id="loveOverlay">
+    <div class="overlay-content">
+        <div class="loveText" id="loveMessage"></div>
+        <button class="continueBtn" id="continueBtn">Keep Falling ➜</button>
+        <div class="finalMessage" id="finalMessage"></div>
+        <button class="foreverBtn" id="foreverBtn" style="display:none;">Yes, Forever ❤️</button>
+    </div>
+</div>
+
+<div id="romanticMessage" class="fullScreenMessage" style="display:none;"></div>
+
+<script>
+const herName = "Debbie"; 
+const myName = "Juven";
+
+const noBtn = document.getElementById("noBtn");
+const teaseText = document.getElementById("teaseText");
+const yesBtn = document.getElementById("yesBtn");
+const overlay = document.getElementById("loveOverlay");
+const loveMessage = document.getElementById("loveMessage");
+const continueBtn = document.getElementById("continueBtn");
+const finalMessage = document.getElementById("finalMessage");
+const foreverBtn = document.getElementById("foreverBtn");
+const romanticMessage = document.getElementById("romanticMessage");
+
+const teaseMessages = [
+    "Come on " + herName + " 😌",
+    "The YES button is right there 👀",
+    "Stop playing hard to get 😂",
+    "You know you want to press YES ❤️",
+    "Don't break my heart 😭",
+    "Be nice to me 🥺",
+    "You're making this difficult 😏",
+    "Just tap YES already 💕",
+    "It’s destiny ✨",
+    "No is not an option today 😌"
+];
+
+const loveMessages = [
+    herName + ", from the moment I met you, everything felt different ❤️",
+    "You make my world brighter just by existing ✨",
+    "Your smile is my favorite thing in this universe 😊",
+    "You bring calm into my chaos 🥹",
+    "You are more special than you even realize 💖",
+    "Being close to you feels like home 🏡",
+    "You inspire me without even trying 🌹",
+    "My heart feels safest with you ❤️",
+    herName + ", you are my favorite person. Always 💕",
+    "And choosing you will always be easy, " + herName + " 💍 - Love, " + myName
+];
+
+let loveIndex = 0;
+
+/* NO button movement */
+function moveNoButton() {
+    const maxX = window.innerWidth - noBtn.offsetWidth;
+    const maxY = window.innerHeight - noBtn.offsetHeight;
+    noBtn.style.position = "fixed";
+    noBtn.style.left = Math.random() * maxX + "px";
+    noBtn.style.top = Math.random() * maxY + "px";
+    teaseText.innerText = teaseMessages[Math.floor(Math.random() * teaseMessages.length)];
+}
+noBtn.addEventListener("mouseover", moveNoButton);
+noBtn.addEventListener("touchstart", e=>{ e.preventDefault(); moveNoButton(); });
+
+/* YES click */
+yesBtn.addEventListener("click", function(){
+    overlay.style.display = "block";
+    showMessage();
+});
+
+/* Show message with fade */
+function showMessage(){
+    loveMessage.classList.remove("show");
+    setTimeout(()=>{
+        loveMessage.innerText = loveMessages[loveIndex];
+        loveMessage.classList.add("show");
+    },200);
+}
+
+/* Continue */
+continueBtn.addEventListener("click", function(){
+    loveIndex++;
+    if (loveIndex < loveMessages.length) {
+        showMessage();
+    } else {
+        continueBtn.style.display = "none";
+        loveMessage.style.display = "none";
+        finalMessage.innerHTML = herName + ", will you be mine forever? ❤️";
+        foreverBtn.style.display = "inline-block";
+        heartRain();
+    }
+});
+
+/* Hearts */
+function heartRain(){
+    for(let i=0;i<50;i++){
+        const heart = document.createElement("div");
+        heart.innerHTML="❤️";
+        heart.classList.add("heart");
+        heart.style.left=Math.random()*window.innerWidth+"px";
+        heart.style.bottom="0px";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),5000);
+    }
+}
+
+/* FULL SCREEN ROMANTIC MESSAGE with typing + confetti */
+foreverBtn.addEventListener("click", function(){
+    overlay.style.display="none";
+    foreverBtn.style.display="none";
+    romanticMessage.style.display="flex";
+    romanticMessage.innerHTML="";
+    heartRain();
+    startTyping("I promise to love you forever, " + herName + " ❤️ – From " + myName, 0);
+    startConfetti();
+});
+
+/* Typing effect */
+function startTyping(text, index){
+    if(index<text.length){
+        romanticMessage.innerHTML+=text.charAt(index);
+        setTimeout(()=>startTyping(text,index+1),80);
+    }
+}
+
+/* Confetti */
+function startConfetti(){
+    const colors=["#ff4e8a","#ffcccb","#ffd700","#00ffea","#ff69b4"];
+    setInterval(()=>{
+        const conf=document.createElement("div");
+        conf.classList.add("confetti");
+        conf.style.background=colors[Math.floor(Math.random()*colors.length)];
+        conf.style.left=Math.random()*window.innerWidth+"px";
+        conf.style.top="-10px";
+        conf.style.width=(5+Math.random()*10)+"px";
+        conf.style.height=(5+Math.random()*10)+"px";
+        conf.style.borderRadius="50%";
+        document.body.appendChild(conf);
+        setTimeout(()=>conf.remove(),3000);
+    },100);
+}
+</script>
+
+</body>
+</html>
